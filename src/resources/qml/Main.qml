@@ -62,8 +62,8 @@ Kirigami.ApplicationWindow {
         }
     }
 
-    // 开指南
     Component.onCompleted: {
+        // 开指南
         if (!CountdownManager.setting("guideOpened", 0))
         {
             if (!guideLoader.active) {
@@ -207,5 +207,32 @@ Kirigami.ApplicationWindow {
         property string errorTitle: ""
         property string errorMessage: ""
         property bool exitApp: false
+    }
+
+    Kirigami.InlineMessage {
+        id: bottomNotifyWarning
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.margins: Kirigami.Units.largeSpacing
+        z: 999
+
+        visible: !CountdownManager.notificationsEnabled && CountdownManager.hasAnyReminders()
+
+        type: Kirigami.MessageType.Warning
+        text: Qt.platform.os === "android" ? qsTr("您有事项设置了提醒，安卓版本暂不支持通知。") : qsTr("您有事项设置了提醒，但软件通知总开关未开启。")
+        showCloseButton: true
+
+        actions: [
+            Kirigami.Action {
+                text: qsTr("去开启")
+                icon.name: "settings-configure"
+                visible: Qt.platform.os !== "android"
+                onTriggered: {
+                    settingsLoader.active = true
+                    settingsLoader.item.show()
+                }
+            }
+        ]
     }
 }

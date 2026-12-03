@@ -123,6 +123,55 @@ Window {
                 visible: Qt.platform.os !== "android"
             }
 
+            CheckBox {
+                id: notificationsEnabled
+                text: qsTr("启用通知")
+                checked: CountdownManager.setting("notificationsEnabled", false)
+                property string currentTestCode: ""
+                onClicked: {
+                    if (checked) {
+                        notificationsEnabled.currentTestCode = (Math.floor(Math.random() * 9000) + 1000).toString()
+                        CountdownReminder.pushReminder(qsTr("倒数日提醒"), qsTr("测试通知，启用码为：%1").arg(currentTestCode))
+                        notificationsEnabled.checked = false
+                        testDialog.open()
+                    }
+                    else CountdownManager.setSetting("notificationsEnabled", checked)
+                }
+                Layout.alignment: Qt.AlignHCenter
+
+                visible: Qt.platform.os !== "android"
+            }
+
+            // 验证码
+            Kirigami.PromptDialog {
+                    id: testDialog
+                    parent: settingsWindow.contentItem
+                    title: "输入启用码"
+                    subtitle: "请查看系统通知，输入收到的 4 位数字："
+                    standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
+
+                    mainItem: TextField {
+                        id: inputField
+                        placeholderText: "例如：1234"
+                        inputMethodHints: Qt.ImhDigitsOnly
+                        maximumLength: 4
+                    }
+
+                    onAccepted: {
+                        if (inputField.text === notificationsEnabled.currentTestCode) {
+                            CountdownManager.setSetting("notificationsEnabled", true)
+                            notificationsEnabled.checked = true
+                        } else {
+                            codeErrorMessage.open()
+                        }
+                    }
+
+                    onOpened: {
+                        inputField.text = ""
+                        inputField.forceActiveFocus()
+                    }
+                }
+
             Label {
                 text: qsTr("倒数日提醒时间：")
                 Layout.alignment: Qt.AlignHCenter
@@ -230,22 +279,6 @@ Window {
 
             Label {
                 text: qsTr("（在每天的几点提醒当天的倒数日）")
-                Layout.alignment: Qt.AlignHCenter
-
-                visible: Qt.platform.os !== "android"
-            }
-
-            Button {
-                text: qsTr("测试通知")
-                Layout.alignment: Qt.AlignHCenter
-
-                onClicked: CountdownReminder.pushReminder(qsTr("倒数日提醒"), qsTr("测试通知"))
-
-                visible: Qt.platform.os !== "android"
-            }
-
-            Label {
-                text: qsTr("请确认通知可用后再使用通知")
                 Layout.alignment: Qt.AlignHCenter
 
                 visible: Qt.platform.os !== "android"
@@ -557,5 +590,17 @@ Window {
         id: guideLoader
         active: false
         sourceComponent: Component { GuideWindow { } }
+    }
+
+    MessageDialog {
+        id: codeErrorMessage
+        title: qsTr("启用码错误")
+        buttons: MessageDialog.Ok
+
+        text: qsTr("启用码错误，如没看到说明系统不支持通知或设置错误")
+
+        onAccepted: {
+            if (exitApp) Qt.quit()
+        }
     }
 }

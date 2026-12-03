@@ -15,6 +15,7 @@ class CountdownManager : public QObject
     // 绑定重算
     Q_PROPERTY(QVariantList countdowns READ countdowns NOTIFY refreshCountdowns)
     Q_PROPERTY(int sortModes READ sortModes NOTIFY refreshCountdowns)
+    Q_PROPERTY(int notificationsEnabled READ notificationsEnabled NOTIFY refreshCountdowns)
 
 
 public:
@@ -31,6 +32,7 @@ public:
     Q_INVOKABLE bool hasSetting(const QString &key);
     // 设置绑定
     int sortModes() const { return setting("sortModes", 0); }
+    int notificationsEnabled() const { return setting("notificationsEnabled", false); }
 
     void push_reminder();
     Q_INVOKABLE void editCountdown(const QString &dateString);
@@ -43,6 +45,8 @@ public:
     QString getCountdownsPath() const { return m_filePath; } // 获取数据路径
 
     bool reloadCountdownData();
+
+    Q_INVOKABLE bool hasAnyReminders() const;
 
 signals:
     void refreshCountdowns();

@@ -44,7 +44,7 @@ void CountdownManager::taskTimer() {
     qCDebug(CountdownLog) << "事务检查运行中";
 
     // 通知
-    CountdownManager::push_reminder();
+    if (CountdownManager::setting("notificationsEnabled", false)) CountdownManager::push_reminder();
 
     // 过天刷新
     if (lastDay != QDate::currentDate()) {
@@ -409,4 +409,15 @@ QString CountdownManager::getGuideMarkdown() {
 
     qWarning() << "指南文件损坏";
     return QStringLiteral("指南文件损坏 The guide file is corrupted");
+}
+
+// 用没用通知
+bool CountdownManager::hasAnyReminders() const {
+    for (const QJsonValue &v : m_countdowns) {
+        QJsonObject obj = v.toObject();
+        if (obj.value("notificationdays").toInt() >= 0) {
+            return true;
+        }
+    }
+    return false;
 }
